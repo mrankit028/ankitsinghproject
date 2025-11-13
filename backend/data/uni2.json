@@ -1,0 +1,12 @@
+{
+  "id": "uni2",
+  "name": "Amity University",
+  "overview": "Amity focuses on interdisciplinary programs and entrepreneurship.",
+  "courses": [
+    {"code":"BBA","name":"BBA - Business Administration","fee_min":100000,"fee_max":180000,"duration_years":3},
+    {"code":"BSC-DS","name":"B.Sc - Data Science","fee_min":150000,"fee_max":250000,"duration_years":3},
+    {"code":"MTECH-CSE","name":"M.Tech - CSE","fee_min":250000,"fee_max":400000,"duration_years":2}
+  ],
+  "placements": {"avg_ctc":"5 LPA","top_ctc":"12 LPA"},
+  "facilities": ["Incubator","Research Labs","Library","Gym"]
+}
