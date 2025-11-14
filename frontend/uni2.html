@@ -1,0 +1,152 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Amity University - Landing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 id="uniName">Amity University</h1>
+      <div>
+        <button class="btn btn-secondary" id="feesBtn">Check Course-wise Fees</button>
+        <a class="btn btn-secondary" href="#" id="downloadBrochure">Download Brochure</a>
+        <a class="btn btn-primary" href="#leadForm">Apply Now</a>
+      </div>
+    </div>
+
+    <div class="section row">
+      <div class="col">
+        <h3>Overview</h3>
+        <p id="overview">Loading...</p>
+        <h4>Placements</h4>
+        <p id="placements"></p>
+        <h4>Facilities</h4>
+        <ul id="facilities"></ul>
+      </div>
+
+      <div class="col">
+        <h3>Quick Apply</h3>
+        <form id="leadForm">
+          <div class="form-row"><input class="input" name="fullName" placeholder="Full Name" required></div>
+          <div class="form-row"><input class="input" name="email" type="email" placeholder="Email" required></div>
+          <div class="form-row"><input class="input" name="phone" placeholder="Phone (10 digits)" required></div>
+          <div class="form-row">
+            <select class="input" name="state" required>
+              <option value="">Select State</option>
+              <option>Delhi</option><option>Maharashtra</option><option>Karnataka</option><option>Tamil Nadu</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <select class="input" name="courseInterested" id="courseSelect" required>
+              <option value="">Course Interested</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <select class="input" name="intakeYear" required>
+              <option value="">Intake Year</option>
+              <script>
+                const current = new Date().getFullYear();
+                for (let i=0;i<4;i++){
+                  document.write(`<option>${current + i}</option>`);
+                }
+              </script>
+            </select>
+          </div>
+          <div class="form-row"><label class="small"><input type="checkbox" name="consent" required> I consent to be contacted</label></div>
+          <div class="form-row">
+            <button class="btn btn-primary" type="submit">Submit</button>
+            <div id="formMsg" class="small" style="margin-left:8px;"></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <span id="modalClose" class="close">✕</span>
+      <h3>Course Fee Ranges</h3>
+      <div id="feeContent">Loading fees...</div>
+    </div>
+  </div>
+
+<script>
+const API_BASE = 'http://localhost:4000/api';
+const PIPEDREAM_ENDPOINT = 'https://pipedream.com/@kollegedunia/invite?token=571175ea0ee8d3f52c1d61b3fb9f0728'; // replace
+
+async function loadUniversity(){
+  const res = await fetch(API_BASE + '/university/uni2');
+  const data = await res.json();
+  document.getElementById('overview').textContent = data.overview;
+  document.getElementById('uniName').textContent = data.name;
+  document.getElementById('placements').textContent = `Avg: ${data.placements.avg_ctc}, Top: ${data.placements.top_ctc}`;
+  const ul = document.getElementById('facilities');
+  ul.innerHTML = '';
+  data.facilities.forEach(f => { const li = document.createElement('li'); li.textContent = f; ul.appendChild(li); });
+  const sel = document.getElementById('courseSelect');
+  sel.innerHTML = '<option value="">Course Interested</option>';
+  data.courses.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.code;
+    opt.textContent = `${c.name} (${c.duration_years} yrs)`;
+    sel.appendChild(opt);
+  });
+}
+
+async function openFeesModal(){
+  document.getElementById('feeContent').textContent = 'Loading fees...';
+  document.getElementById('modalBackdrop').style.display = 'flex';
+  try {
+    const res = await fetch(API_BASE + '/university/uni2/courses');
+    const courses = await res.json();
+    const html = courses.map(c => `<div style="margin-bottom:10px;"><strong>${c.name}</strong><div class="small">Fee: ₹${c.fee_min.toLocaleString()} - ₹${c.fee_max.toLocaleString()}</div></div>`).join('');
+    document.getElementById('feeContent').innerHTML = html;
+  } catch(err){ document.getElementById('feeContent').textContent = 'Failed to load fees.'; }
+}
+
+document.getElementById('feesBtn').addEventListener('click', openFeesModal);
+document.getElementById('modalClose').addEventListener('click', ()=> document.getElementById('modalBackdrop').style.display='none');
+document.getElementById('modalBackdrop').addEventListener('click',(e)=> { if(e.target === document.getElementById('modalBackdrop')) document.getElementById('modalBackdrop').style.display='none'; });
+
+document.getElementById('leadForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = {
+    fullName: form.fullName.value.trim(),
+    email: form.email.value.trim(),
+    phone: form.phone.value.trim(),
+    state: form.state.value,
+    courseInterested: form.courseInterested.value,
+    intakeYear: form.intakeYear.value,
+    consent: form.consent.checked,
+    universityId: 'uni2',
+    submittedAt: new Date().toISOString()
+  };
+  if (!/^[6-9]\d{9}$/.test(data.phone)) {
+    document.getElementById('formMsg').textContent = 'Enter valid 10-digit Indian phone';
+    return;
+  }
+  document.getElementById('formMsg').textContent = 'Sending...';
+  try {
+    const res = await fetch(PIPEDREAM_ENDPOINT, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+    if (res.ok) { document.getElementById('formMsg').textContent = 'Thanks — submitted!'; form.reset(); }
+    else document.getElementById('formMsg').textContent = 'Submission failed';
+  } catch (err) { document.getElementById('formMsg').textContent = 'Network error'; }
+});
+
+document.getElementById('downloadBrochure').addEventListener('click', (e)=>{
+  e.preventDefault();
+  const text = 'Greenfield University brochure\nCourses and details...';
+  const blob = new Blob([text], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'Greenfield-Brochure.txt'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+loadUniversity();
+</script>
+</body>
+</html>

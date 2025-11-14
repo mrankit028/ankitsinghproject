@@ -1,0 +1,12 @@
+{
+  "id": "uni1",
+  "name": "Lovely Professional University",
+  "overview": "Lovely Professional University offers engineering and management programs with industry collaborations.",
+  "courses": [
+    {"code":"BTECH-CS","name":"B.Tech - Computer Science","fee_min":200000,"fee_max":350000,"duration_years":4},
+    {"code":"BTECH-EC","name":"B.Tech - Electronics","fee_min":180000,"fee_max":300000,"duration_years":4},
+    {"code":"MBA","name":"MBA - Finance","fee_min":300000,"fee_max":450000,"duration_years":2}
+  ],
+  "placements": {"avg_ctc":"6 LPA","top_ctc":"18 LPA"},
+  "facilities": ["Hostel","Labs","Placement Cell","Sports Complex"]
+}
